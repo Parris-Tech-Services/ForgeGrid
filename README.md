@@ -17,6 +17,7 @@ ForgeGrid now includes a consolidated hardware guide covering the DadLAN/Avance 
 
 - **Live hardware planner:** https://joshualparris.github.io/ForgeGrid/
 - **Full guide:** [Documentation/AI_WORKSTATION_AND_AGENT_HARDWARE.md](Documentation/AI_WORKSTATION_AND_AGENT_HARDWARE.md)
+- **Local LLM game builder kit:** [Documentation/LOCAL_LLM_GAME_BUILDER_KIT.md](Documentation/LOCAL_LLM_GAME_BUILDER_KIT.md): Open WebUI preset, system prompt, a game brief and staged prompts for getting playable games out of the local Qwen rig
 
 The current workstation recommendation is a 64 GB, 2 TB NVMe, well-cooled conventional desktop when a builder can deliver one near the cost of the Minisforum MS-A2; the MS-A2 remains a strong compact alternative when its size, networking or price advantage matters.
 
