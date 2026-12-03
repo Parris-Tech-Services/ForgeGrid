@@ -29,10 +29,12 @@ func (e *DefaultExecutor) Execute(ctx context.Context, profile Profile, params m
 	cmd.Dir = workDir
 
 	// Fixed environment allowlist - pull only natively from the host.
-	// We do not accept environment variables from the coordinator.
+	// PATH is needed by tool shebangs such as /usr/bin/env node. Its value is
+	// taken only from this worker's service environment, never from a job.
 	cmdEnv := []string{}
 	allowed := map[string]bool{
 		"HOME":   true,
+		"PATH":   true,
 		"USER":   true,
 		"TMPDIR": true,
 		"TEMP":   true,
@@ -40,7 +42,7 @@ func (e *DefaultExecutor) Execute(ctx context.Context, profile Profile, params m
 	}
 	for _, envStr := range os.Environ() {
 		parts := strings.SplitN(envStr, "=", 2)
-		if len(parts) > 0 && allowed[parts[0]] {
+		if len(parts) > 0 && allowed[strings.ToUpper(parts[0])] {
 			cmdEnv = append(cmdEnv, envStr)
 		}
 	}

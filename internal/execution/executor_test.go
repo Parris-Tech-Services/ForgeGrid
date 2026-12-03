@@ -45,11 +45,39 @@ func main() { time.Sleep(10 * time.Second) }`
 	defer cancel()
 
 	out, err := executor.Execute(ctx, profile, map[string]string{}, tmpDir)
-	
+
 	if err == nil || !strings.Contains(err.Error(), "cancelled") {
 		t.Errorf("expected cancellation error, got %v", err)
 	}
 	_ = out
+}
+
+func TestExecutorPassesHostPathToEnvShebang(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("env shebang is Unix-specific")
+	}
+	workspace := t.TempDir()
+	binDir := filepath.Join(workspace, "bin")
+	if err := os.Mkdir(binDir, 0755); err != nil {
+		t.Fatalf("create test bin directory: %v", err)
+	}
+	helper := filepath.Join(binDir, "path-helper")
+	if err := os.WriteFile(helper, []byte("#!/bin/sh\nprintf 'host-path-ok\\n'\n"), 0755); err != nil {
+		t.Fatalf("write test helper: %v", err)
+	}
+	t.Setenv("PATH", binDir)
+	script := filepath.Join(workspace, "path-check")
+	if err := os.WriteFile(script, []byte("#!/usr/bin/env path-helper\n"), 0755); err != nil {
+		t.Fatalf("write test script: %v", err)
+	}
+	profile := Profile{Name: "path-check", Executable: script}
+	output, err := NewExecutor().Execute(context.Background(), profile, nil, workspace)
+	if err != nil {
+		t.Fatalf("execute env shebang: %v; output: %s", err, output)
+	}
+	if !strings.Contains(string(output), "host-path-ok") {
+		t.Fatalf("expected script output; got %q", output)
+	}
 }
 
 func TestSecureWorkspacePath_Negative(t *testing.T) {
