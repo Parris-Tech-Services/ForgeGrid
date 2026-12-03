@@ -97,6 +97,9 @@ func TestSecureWorkspacePath_Negative(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if tt.name == "Escape attempt root" && runtime.GOOS == "windows" {
+				t.Skip("Skipping Unix absolute path test on Windows")
+			}
 			if tt.name == "Windows escape" && runtime.GOOS != "windows" {
 				t.Skip("Skipping windows escape test on non-windows platform")
 			}
